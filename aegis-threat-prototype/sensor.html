@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aegis Sensor Node</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { text-align: center; padding: 2rem; max-width: 500px; margin: auto; }
+    .video-container { position: relative; margin: 2rem 0; }
+    video { width: 100%; max-width: 400px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .status { font-family: monospace; font-size: 1rem; margin: 1rem 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-top: 2rem; }
+    button { padding: 1rem 1.5rem; font-size: 1rem; border: none; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+    .send-btn { background: var(--accent); color: white; }
+    .iot-btn { background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid var(--border); }
+    .logs { background: rgba(0,0,0,0.5); border-radius: 8px; padding: 1rem; margin-top: 2rem; font-family: monospace; font-size: 0.85rem; text-align: left; max-height: 200px; overflow-y: auto; white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <h1>📱 Aegis Sensor Node</h1>
+  <div id="status" class="status">Initializing...</div>
+  
+  <div class="video-container">
+    <video id="video" autoplay muted playsinline></video>
+    <div id="detection-overlay" style="position:absolute;top:10px;left:10px;background:rgba(0,212,255,0.9);color:black;padding:0.5rem;border-radius:6px;font-family:monospace;font-size:0.9rem;display:none;">PERSON DETECTED<br>Track #42</div>
+  </div>
+
+  <div class="controls">
+    <button class="send-btn" id="stream-toggle" onclick="toggleStream()">Start Stream</button>
+    <button class="iot-btn" onclick="sendEvent('door')">🚪 Door Forced</button>
+    <button class="iot-btn" onclick="sendEvent('motion')">🏃 Motion Spike</button>
+    <button class="iot-btn" onclick="sendEvent('crowd')">👥 Crowd Surge</button>
+  </div>
+
+  <div id="logs" class="logs">Sensor ready. Grant camera permission to start.</div>
+
+  <script>
+    let stream;
+    let detectionTimer;
+    let audioTimer;
+
+    function clearSimulationTimers() {
+      clearInterval(detectionTimer);
+      clearInterval(audioTimer);
+      detectionTimer = null;
+      audioTimer = null;
+    }
+
+    async function toggleStream() {
+      const video = document.getElementById('video');
+      const status = document.getElementById('status');
+      const toggleButton = document.getElementById('stream-toggle');
+      
+      if (stream) {
+        clearSimulationTimers();
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+        video.srcObject = null;
+        document.getElementById('detection-overlay').style.display = 'none';
+        status.textContent = 'Stream stopped';
+        toggleButton.textContent = 'Start Stream';
+        log('Sensor stream stopped.');
+        return;
+      }
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: true });
+        video.srcObject = stream;
+        status.textContent = 'Streaming LIVE';
+        toggleButton.textContent = 'Stop Stream';
+        clearSimulationTimers();
+        
+        // Simulate detections every 2s
+        detectionTimer = setInterval(simulateDetection, 2000);
+        
+        // Simulate audio every 5s
+        audioTimer = setInterval(() => simulateAudio(), 5000);
+        
+        log('Connected to backend (simulated)');
+      } catch (err) {
+        status.textContent = 'Camera permission denied';
+        log('Error: ' + err.message);
+      }
+    }
+
+    function simulateDetection() {
+      if (Math.random() > 0.3) {
+        document.getElementById('detection-overlay').style.display = 'block';
+        log('YOLOv8: PERSON detected (conf 0.87)');
+      } else {
+        document.getElementById('detection-overlay').style.display = 'none';
+      }
+    }
+
+    function simulateAudio() {
+      if (Math.random() > 0.6) {
+        log('YAMNET: Shouting detected (conf 0.72)');
+      }
+    }
+
+    function sendEvent(type) {
+      log(`IoT Event: ${type.toUpperCase()} → Pub/Sub (simulated)`);
+    }
+
+    function log(msg) {
+      const logs = document.getElementById('logs');
+      logs.textContent += `\n[${new Date().toLocaleTimeString()}] ${msg}`;
+      logs.scrollTop = logs.scrollHeight;
+    }
+  </script>
+</body>
+</html>

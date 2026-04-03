@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aegis Threat Intelligence - Live Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="logo">AEGIS SECURITY</div>
+    <div class="status">
+      <span class="live">LIVE</span>
+      <span>GRAND HYATT · 3 ZONES</span>
+      <span id="timestamp"></span>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Camera Grid -->
+    <div class="panel">
+      <h3>📹 LIVE FEEDS</h3>
+      <div class="cam-grid">
+        <div class="cam" id="cam-a1">
+          <div class="cam-label">Zone A Cam 1</div>
+          <div class="cam-video" id="video-a1"></div>
+          <span class="cam-status" id="status-a1">CLEAR</span>
+        </div>
+        <div class="cam" id="cam-a2">
+          <div class="cam-label">Zone A Cam 2</div>
+          <div class="cam-video" id="video-a2"></div>
+          <span class="cam-status" id="status-a2">CLEAR</span>
+        </div>
+        <div class="cam" id="cam-b1">
+          <div class="cam-label">Zone B Cam 1</div>
+          <div class="cam-video" id="video-b1"></div>
+          <span class="cam-status" id="status-b1">ALERT</span>
+        </div>
+        <div class="cam" id="cam-c1">
+          <div class="cam-label">Zone C Cam 1</div>
+          <div class="cam-video" id="video-c1"></div>
+          <span class="cam-status" id="status-c1">CLEAR</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert Queue -->
+    <div class="panel">
+      <h3>🚨 ACTIVE ALERTS</h3>
+      <div id="alerts"></div>
+    </div>
+
+    <!-- Threat Meter & Controls -->
+    <div class="panel">
+      <h3>⚡ THREAT OVERVIEW</h3>
+      <div class="threat-meter">
+        <div class="score-label">Current Max Threat Score</div>
+        <div class="score-value" id="max-score">0.00</div>
+        <div class="score-bar">
+          <div class="score-fill" id="score-fill"></div>
+        </div>
+        <div class="score-level" id="score-level">SAFE</div>
+      </div>
+    </div>
+
+    <!-- Simulator Controls -->
+    <div class="panel">
+      <h3>🎮 DEMO SIMULATOR</h3>
+      <div class="controls">
+        <button onclick="simulateEvent('loitering', 'Zone B')">👤 Loitering Zone B</button>
+        <button onclick="simulateEvent('door', 'Zone B')">🚪 Door Forced B</button>
+        <button onclick="simulateEvent('crowd', 'Zone A')">👥 Crowd Surge A</button>
+        <button onclick="simulateEvent('audio', 'Zone B')">🔊 Shouting B</button>
+        <button onclick="clearAlerts()">🧹 Clear All</button>
+      </div>
+    </div>
+
+    <!-- Gemini Mock -->
+    <div class="panel">
+      <h3>🤖 Threat Analysis</h3>
+      <div id="gemini-output">Waiting for events...</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
