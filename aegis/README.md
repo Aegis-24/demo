@@ -5,12 +5,25 @@ A comprehensive mobile threat detection platform with real-time camera analysis,
 ## 🚀 Quick Start
 
 ### Prerequisites
-- **Node.js** (v18 or higher)
+- **Node.js** (v18 or higher) OR **Docker** & **Docker Compose**
 - **Python 3** (v3.8 or higher)
 - **Redis** (v6 or higher)
 - **Git**
 
-### Automatic Setup (Recommended)
+### Option 1: Docker Setup (Easiest)
+```bash
+# Clone the repository
+git clone https://github.com/aegis-24/demo.git
+cd demo
+
+# Run Docker setup
+chmod +x docker-setup.sh
+./docker-setup.sh
+
+# System will be available at: http://localhost:3000
+```
+
+### Option 2: Automatic Setup (Recommended)
 ```bash
 # Clone the repository
 git clone https://github.com/aegis-24/demo.git
